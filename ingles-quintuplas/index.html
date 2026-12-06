@@ -327,7 +327,27 @@ function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTim
 let voice=null;
 function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/en[-_]US/i.test(x.lang)&&/female|samantha|google/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
 try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
-function speak(t,rate=0.9){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=Math.min(2,rate*((typeof VOICE_PREF!=="undefined"&&VOICE_PREF.rate)||1));const pv=typeof VOICE_PREF!=="undefined"&&VOICE_PREF.name&&speechSynthesis.getVoices().find(v=>v.name===VOICE_PREF.name);if(pv)u.voice=pv;else if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){toast("Seu navegador não tem voz em inglês")}}
+// Fala robusta: no iPhone o Safari às vezes engole a fala (cancel+speak seguidos, voz não baixada, fala travada em pausa).
+let _utt=null,_spkTry=0;
+function speak(t,rate=0.9,fallback){
+  let ss;try{ss=window.speechSynthesis}catch(e){}
+  if(!ss||typeof SpeechSynthesisUtterance==="undefined"){toast("Este navegador não tem voz em inglês");return}
+  try{
+    const busy=ss.speaking||ss.pending;
+    if(busy)ss.cancel();
+    try{ss.resume()}catch(e){}
+    const u=new SpeechSynthesisUtterance(t);_utt=u;
+    u.lang="en-US";u.volume=1;u.rate=Math.min(2,rate*((typeof VOICE_PREF!=="undefined"&&VOICE_PREF.rate)||1));
+    if(!fallback){const pv=typeof VOICE_PREF!=="undefined"&&VOICE_PREF.name&&ss.getVoices().find(v=>v.name===VOICE_PREF.name);if(pv)u.voice=pv;else if(voice)u.voice=voice}
+    let started=false;const my=++_spkTry;
+    u.onstart=()=>{started=true};
+    u.onerror=ev=>{if(my!==_spkTry)return;const er=ev&&ev.error;if(er==="interrupted"||er==="canceled")return;if(!fallback)return speak(t,rate,true);audioHelp()};
+    const go=()=>ss.speak(u);
+    if(busy)setTimeout(go,120);else go();
+    setTimeout(()=>{if(my!==_spkTry||started)return;if(!fallback){try{ss.cancel()}catch(e){}speak(t,rate,true)}else audioHelp()},1800);
+  }catch(e){audioHelp()}
+}
+function audioHelp(){const el=$("#toast");el.textContent="Sem som? Confira se o iPhone não está no modo silencioso, aumente o volume e deixe a voz em \"Automática\" (Início › Voz do inglês).";el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,6000)}
 const norm=s=>s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim();
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
