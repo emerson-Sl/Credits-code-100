@@ -311,8 +311,11 @@ const CONTR=[[/ won't /g," will not "],[/ can't /g," cannot "],[/ can not /g," c
 function canonX(s){let t=canon(s);for(const [a,b] of CONTR)t=t.replace(a,b);return t.replace(/\s+/g," ").trim()}
 const same=(a,b)=>canonX(a)===canonX(b);
 function studiedT2(){return UNITS.map((u,i)=>i).filter(i=>i>=T2_FIRST&&(S.done[i]||(S.tries||{})[i]))}
-function phraseFocus(){if(!isA2plus())return null;const st=studiedT2();if(!st.length)return {cur:null,studied:[]};const cur=st.includes(S.lastUnit)?S.lastUnit:Math.max(...st);return {cur,studied:st}}
-function focusLabel(){const f=phraseFocus();if(!f)return "";if(f.cur==null)return `<span class="chip">🎯 Revisão da Trilha 1 · faça a Aula 13 para liberar as frases A2</span>`;return `<span class="chip" style="white-space:normal">🎯 Foco: Aula ${f.cur+1} · ${esc(UNITS[f.cur].t)}</span>`}
+// Depois de concluir a Aula 24, o ônibus muda sozinho para o modo misturado (todas as aulas, mais peso nas aulas em que o aluno mais erra).
+const t2Done=()=>UNITS.slice(T2_FIRST).every((u,j)=>S.done[j+T2_FIRST]);
+function unitErr(u){let n=0,bad=0;for(const p of PH2)if(p.u===u){const m=phrMeta(p);n+=m.n;bad+=m.n-m.ok}return n?bad/n:0.5}
+function phraseFocus(){if(!isA2plus())return null;if(t2Done())return {mixed:true,cur:-1,studied:UNITS.map((u,i)=>i).filter(i=>i>=T2_FIRST)};const st=studiedT2();if(!st.length)return {cur:null,studied:[]};const cur=st.includes(S.lastUnit)?S.lastUnit:Math.max(...st);return {cur,studied:st}}
+function focusLabel(){const f=phraseFocus();if(!f)return "";if(f.mixed)return `<span class="chip" style="white-space:normal">🔀 Modo misturado · frases de todas as 24 aulas, mais das que você erra</span>`;if(f.cur==null)return `<span class="chip">🎯 Revisão da Trilha 1 · faça a Aula 13 para liberar as frases A2</span>`;return `<span class="chip" style="white-space:normal">🎯 Foco: Aula ${f.cur+1} · ${esc(UNITS[f.cur].t)}</span>`}
 function phrMeta(p){S.phr=S.phr||{};return S.phr[p.key]||{n:0,ok:0,last:"",bad:false}}
 function recordPhrase(p,ok){if(!p||!p.key)return;ensureS();S.phr=S.phr||{};const m=phrMeta(p);m.n++;if(ok)m.ok++;m.bad=!ok;m.last=dkey();S.phr[p.key]=m;saveState()}
 function rankPick(pool,k){
@@ -322,6 +325,14 @@ function rankPick(pool,k){
 function pickPhrases(n){
   const f=phraseFocus();
   if(!f||f.cur==null)return rankPick(PHRASES,n).map(p=>Object.assign({tag:"revisão · Trilha 1"},p));
+  if(f.mixed){
+    const errU={};for(let u=T2_FIRST;u<UNITS.length;u++)errU[u]=unitErr(u);
+    const nA1=Math.max(1,Math.round(n*0.2));
+    const sc=p=>{const m=phrMeta(p);return (m.bad?0:1)*1000+(1-errU[p.u])*500+(m.n===0?0:150)+(m.last?Math.max(0,200-diffDays(m.last,dkey())*10):0)+Math.random()*120};
+    const a2=PH2.map(p=>({p,s:sc(p)})).sort((a,b)=>a.s-b.s);const used=new Set(),out=[];
+    for(const x of a2){if(out.length>=n-nA1)break;const cnt=out.filter(o=>o.u===x.p.u).length;if(cnt>=2)continue;out.push(Object.assign({tag:"misturado · Aula "+(x.p.u+1)},x.p))}
+    return shuffle(out.concat(rankPick(PHRASES,n-out.length).map(p=>Object.assign({tag:"misturado · Trilha 1"},p))));
+  }
   const nFocus=Math.min(Math.ceil(n*0.6),12);
   const focus=rankPick(PH2.filter(p=>p.u===f.cur),nFocus).map(p=>Object.assign({tag:"foco · Aula "+(p.u+1)},p));
   const revPool=PH2.filter(p=>p.u!==f.cur&&f.studied.includes(p.u));
@@ -493,7 +504,7 @@ function homeMessage(){
   if(tarde) return ["miku","A tarde está feita… às 17:57 a Ichika te espera no ônibus."];
   return ["ichika","Hoje às 14:00 começa o estudo da tarde, e às 17:57 tem escuta e escrita no ônibus. Combinado?"];
 }
-function taskRow(t){const p=taskProg(t),ok=p>=t.need;return `<button class="slot" data-tab="${t.tab}"${t.mode?` data-mode="${t.mode}"`:""}><span class="stripe" style="background:${SIS[t.s].c}"></span><div style="flex:1"><b>${t.title}</b><div class="small muted">${t.hint}${(t.id==="ditado"||t.id==="escrita")&&phraseFocus()&&phraseFocus().cur!=null?` · foco: Aula ${phraseFocus().cur+1}`:""}</div></div><span class="chip" style="${ok?"background:var(--ok);color:#fff":""}">${ok?"✓ feito":`${p}/${t.need}`}</span></button>`}
+function taskRow(t){const p=taskProg(t),ok=p>=t.need;return `<button class="slot" data-tab="${t.tab}"${t.mode?` data-mode="${t.mode}"`:""}><span class="stripe" style="background:${SIS[t.s].c}"></span><div style="flex:1"><b>${t.title}</b><div class="small muted">${t.hint}${(t.id==="ditado"||t.id==="escrita")&&phraseFocus()&&phraseFocus().cur!=null?(phraseFocus().mixed?" · modo misturado":` · foco: Aula ${phraseFocus().cur+1}`):""}</div></div><span class="chip" style="${ok?"background:var(--ok);color:#fff":""}">${ok?"✓ feito":`${p}/${t.need}`}</span></button>`}
 function blockHtml(b,we){const B=BLOCKS[b],done=blockDone(b);return `<div style="display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between"><h3>${B.name}${we?"":` · <span style="font-variant-numeric:tabular-nums">${B.wk}</span>`}</h3>${done?`<span class="small" style="color:var(--ok);font-weight:700">bloco concluído</span>`:""}</div>${TASKS.filter(t=>t.block===b).map(taskRow).join("")}</div>`}
 function vHome(){
   const [who,text]=homeMessage(),st=streak(),nt=nextTest(),dd=diffDays(dkey(),nt);
