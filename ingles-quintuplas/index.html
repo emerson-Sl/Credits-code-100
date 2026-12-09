@@ -287,6 +287,48 @@ const TEST2=[
 // O teste A2 embaralha as alternativas para a resposta certa não ficar sempre na primeira posição.
 const TEST2S=TEST2.map(q=>{const opts=q.o.map((o,i)=>({o,ok:i===q.a}));for(let i=opts.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[opts[i],opts[j]]=[opts[j],opts[i]]}return Object.assign({},q,{o:opts.map(x=>x.o),a:opts.findIndex(x=>x.ok)})});
 const isA2plus=()=>{const l=S.tests.length?S.tests[S.tests.length-1].level:"";return ["A2","A2+","B1","B1+"].includes(l)};
+// ===== FRASES A2: cada bloco pertence a uma aula da Trilha 2 (índice da aula em UNITS) =====
+// Usadas no Ditado (ônibus), na Escrita e no Repetir em voz alta. Foco = última aula da Trilha 2 que o aluno estudou; o resto é revisão.
+const PH2_RAW={
+12:[["Have you ever eaten sushi?","Você já comeu sushi?"],["I've never been to Japan.","Eu nunca fui ao Japão."],["Nino has already made dinner.","A Nino já fez o jantar."],["I haven't finished my homework yet.","Eu ainda não terminei meu dever."],["Have you done the test yet?","Você já fez a prova?"],["Itsuki has just eaten three sandwiches.","A Itsuki acabou de comer três sanduíches."],["We've seen this movie before.","Nós já vimos esse filme antes."],["Miku has never lost a history quiz.","A Miku nunca perdeu um quiz de história."],["I've just woken up.","Eu acabei de acordar."],["Has Yotsuba ever lost a race?","A Yotsuba já perdeu uma corrida?"],["They haven't arrived yet.","Elas ainda não chegaram."],["I've already learned a lot of words.","Eu já aprendi muitas palavras."]],
+13:[["I've known them for two years.","Eu conheço elas há dois anos."],["We've lived here since last summer.","Moramos aqui desde o verão passado."],["I met Ichika three years ago.","Eu conheci a Ichika três anos atrás."],["How long have you studied English?","Há quanto tempo você estuda inglês?"],["I have studied English for one month.","Eu estudo inglês há um mês."],["She went to the library yesterday.","Ela foi à biblioteca ontem."],["Miku has liked history since she was a child.","A Miku gosta de história desde criança."],["Did you watch the game last night?","Você viu o jogo ontem à noite?"],["I haven't seen her since Monday.","Eu não vejo ela desde segunda."],["We finished the project last week.","Terminamos o projeto semana passada."],["He has worked here for ten years.","Ele trabalha aqui há dez anos."],["When did you start learning English?","Quando você começou a aprender inglês?"]],
+14:[["You should go to bed early.","Você deveria ir dormir cedo."],["You shouldn't eat so much bread.","Você não deveria comer tanto pão."],["I have to study for the test.","Eu tenho que estudar para a prova."],["You don't have to come tomorrow.","Você não precisa vir amanhã."],["We must wear a uniform at school.","Temos que usar uniforme na escola."],["You mustn't run in the hallway.","Você não pode correr no corredor."],["She has to wake up at six.","Ela tem que acordar às seis."],["Should I call her?","Eu deveria ligar para ela?"],["You should drink more water.","Você deveria beber mais água."],["Do you have to work on Saturday?","Você tem que trabalhar no sábado?"],["He doesn't have to cook tonight.","Ele não precisa cozinhar hoje à noite."],["You should tell her the truth.","Você deveria contar a verdade para ela."]],
+15:[["Could you help me, please?","Você poderia me ajudar, por favor?"],["Would you like some tea?","Você gostaria de um chá?"],["I'd like to go with you.","Eu gostaria de ir com você."],["It might rain this afternoon.","Talvez chova hoje à tarde."],["Could you speak more slowly?","Você poderia falar mais devagar?"],["I couldn't sleep last night.","Eu não consegui dormir ontem à noite."],["Would you like to watch a movie?","Você gostaria de ver um filme?"],["She might be at the library.","Talvez ela esteja na biblioteca."],["Could I borrow your pen?","Eu poderia pegar sua caneta emprestada?"],["I could swim when I was six.","Eu sabia nadar quando tinha seis anos."],["Would you open the window, please?","Você abriria a janela, por favor?"],["We might go to the festival.","Talvez a gente vá ao festival."]],
+16:[["If it rains, we'll stay home.","Se chover, vamos ficar em casa."],["If you study, you'll pass the test.","Se você estudar, vai passar na prova."],["Nino will be angry if you're late.","A Nino vai ficar brava se você se atrasar."],["If I see Miku, I'll tell her.","Se eu vir a Miku, eu conto para ela."],["What will you do if you win?","O que você vai fazer se ganhar?"],["If you're hungry, I'll make a sandwich.","Se você estiver com fome, eu faço um sanduíche."],["I won't go unless you come too.","Eu não vou, a menos que você venha também."],["Call me when you get home.","Me liga quando chegar em casa."],["If we hurry, we'll catch the bus.","Se a gente se apressar, vamos pegar o ônibus."],["If you don't sleep, you'll be tired.","Se você não dormir, vai ficar cansado."],["She'll help you if you ask.","Ela vai te ajudar se você pedir."],["If it's sunny, let's go to the beach.","Se fizer sol, vamos à praia."]],
+17:[["I was sleeping when you called.","Eu estava dormindo quando você ligou."],["What were you doing last night?","O que você estava fazendo ontem à noite?"],["We were walking home when it started to rain.","Estávamos indo para casa quando começou a chover."],["Nino was cooking while Miku was reading.","A Nino cozinhava enquanto a Miku lia."],["She wasn't listening to the teacher.","Ela não estava ouvindo o professor."],["They were laughing at my joke.","Elas estavam rindo da minha piada."],["I was studying at eight o'clock.","Eu estava estudando às oito horas."],["Were you watching TV?","Você estava vendo TV?"],["Yotsuba was running when she fell.","A Yotsuba estava correndo quando caiu."],["It was raining all day.","Estava chovendo o dia todo."],["I saw her while I was waiting for the bus.","Eu vi ela enquanto esperava o ônibus."],["Ichika was practicing her lines.","A Ichika estava ensaiando as falas."]],
+18:[["Is this bag yours?","Essa bolsa é sua?"],["No, it's hers.","Não, é dela."],["This house is ours.","Esta casa é nossa."],["I made this cake myself.","Eu mesmo fiz esse bolo."],["The sisters help each other.","As irmãs se ajudam."],["That umbrella isn't mine.","Aquele guarda-chuva não é meu."],["Did you hurt yourself?","Você se machucou?"],["Their room is bigger than ours.","O quarto delas é maior que o nosso."],["She looked at herself in the mirror.","Ela se olhou no espelho."],["Whose phone is this?","De quem é esse celular?"],["We did it ourselves.","Nós mesmos fizemos."],["They don't talk to each other.","Eles não conversam um com o outro."]],
+19:[["We need some eggs and a little milk.","Precisamos de alguns ovos e um pouco de leite."],["Do you have any questions?","Você tem alguma pergunta?"],["There isn't any bread left.","Não sobrou nenhum pão."],["How many sisters do you have?","Quantas irmãs você tem?"],["How much water do you drink?","Quanta água você bebe?"],["Itsuki ate a lot of food.","A Itsuki comeu muita comida."],["I have a few friends at school.","Eu tenho alguns amigos na escola."],["There's too much sugar in this tea.","Tem açúcar demais nesse chá."],["We don't have enough time.","Não temos tempo suficiente."],["There are too many people here.","Tem gente demais aqui."],["Can I have a little more rice?","Posso pegar um pouco mais de arroz?"],["I don't have much money.","Eu não tenho muito dinheiro."]],
+20:[["Can I have a coffee, please?","Pode me ver um café, por favor?"],["I'd like a cheeseburger and fries.","Eu queria um cheeseburger e batata frita."],["How much is this shirt?","Quanto custa essa camisa?"],["Anything else? No, that's all.","Mais alguma coisa? Não, é só isso."],["For here or to go?","Para comer aqui ou para viagem?"],["Can I pay by card?","Posso pagar no cartão?"],["Do you have this in a smaller size?","Você tem isso num tamanho menor?"],["Could we see the menu, please?","Podemos ver o cardápio, por favor?"],["The bill, please.","A conta, por favor."],["I'm just looking, thanks.","Só estou olhando, obrigado."],["Is it spicy?","É apimentado?"],["Can I try it on?","Posso experimentar?"]],
+21:[["How do I get to the station?","Como eu chego na estação?"],["Go straight and turn left.","Siga reto e vire à esquerda."],["It's next to the bakery.","Fica ao lado da padaria."],["The school is across from the park.","A escola fica em frente ao parque."],["Take the bus and get off at the third stop.","Pegue o ônibus e desça no terceiro ponto."],["Is it far from here?","É longe daqui?"],["It's about ten minutes on foot.","São uns dez minutos a pé."],["Turn right at the corner.","Vire à direita na esquina."],["The library is between the bank and the café.","A biblioteca fica entre o banco e o café."],["Excuse me, where is the bathroom?","Com licença, onde fica o banheiro?"],["Which bus goes to the beach?","Qual ônibus vai para a praia?"],["I think we're lost.","Acho que estamos perdidos."]],
+22:[["First, we went to the festival.","Primeiro, fomos ao festival."],["Then we ate takoyaki together.","Depois comemos takoyaki juntos."],["After that, it started to rain.","Depois disso, começou a chover."],["Finally, we went home.","No fim, fomos para casa."],["I was tired, but I was happy.","Eu estava cansado, mas estava feliz."],["It was late, so we took a taxi.","Estava tarde, então pegamos um táxi."],["I stayed home because I was sick.","Eu fiquei em casa porque estava doente."],["Although it was cold, we went out.","Embora estivesse frio, nós saímos."],["Suddenly, the lights went out.","De repente, as luzes apagaram."],["In the end, everyone was smiling.","No final, todo mundo estava sorrindo."],["Last weekend, I visited my grandma.","No fim de semana passado, visitei minha avó."],["We laughed so much that I cried.","Rimos tanto que eu chorei."]],
+23:[["I think Nino's food is the best.","Eu acho que a comida da Nino é a melhor."],["In my opinion, this movie is boring.","Na minha opinião, esse filme é chato."],["I agree with you.","Eu concordo com você."],["I don't think so.","Eu acho que não."],["What do you think?","O que você acha?"],["I'm not sure about that.","Não tenho certeza disso."],["Me too!","Eu também!"],["I don't like horror movies. Me neither.","Não gosto de filme de terror. Nem eu."],["I guess you're right.","Acho que você tem razão."],["I prefer tea to coffee.","Eu prefiro chá a café."],["That's a good idea.","Essa é uma boa ideia."],["I disagree, but I respect your opinion.","Eu discordo, mas respeito sua opinião."]]
+};
+const PH2=[];for(const [u,arr] of Object.entries(PH2_RAW))arr.forEach((p,j)=>PH2.push({key:"p"+u+"_"+j,u:+u,en:p[0],pt:p[1]}));
+const T2_FIRST=12;
+// Comparação que aceita contrações escritas por extenso (I've = I have, won't = will not…).
+function canon(s){return " "+norm(s)+" "}
+const CONTR=[[/ won't /g," will not "],[/ can't /g," cannot "],[/ can not /g," cannot "],[/n't /g," not "],[/'ve /g," have "],[/'ll /g," will "],[/'re /g," are "],[/'m /g," am "],[/'d /g," would "]];
+function canonX(s){let t=canon(s);for(const [a,b] of CONTR)t=t.replace(a,b);return t.replace(/\s+/g," ").trim()}
+const same=(a,b)=>canonX(a)===canonX(b);
+function studiedT2(){return UNITS.map((u,i)=>i).filter(i=>i>=T2_FIRST&&(S.done[i]||(S.tries||{})[i]))}
+function phraseFocus(){if(!isA2plus())return null;const st=studiedT2();if(!st.length)return {cur:null,studied:[]};const cur=st.includes(S.lastUnit)?S.lastUnit:Math.max(...st);return {cur,studied:st}}
+function focusLabel(){const f=phraseFocus();if(!f)return "";if(f.cur==null)return `<span class="chip">🎯 Revisão da Trilha 1 · faça a Aula 13 para liberar as frases A2</span>`;return `<span class="chip" style="white-space:normal">🎯 Foco: Aula ${f.cur+1} · ${esc(UNITS[f.cur].t)}</span>`}
+function phrMeta(p){S.phr=S.phr||{};return S.phr[p.key]||{n:0,ok:0,last:"",bad:false}}
+function recordPhrase(p,ok){if(!p||!p.key)return;ensureS();S.phr=S.phr||{};const m=phrMeta(p);m.n++;if(ok)m.ok++;m.bad=!ok;m.last=dkey();S.phr[p.key]=m;saveState()}
+function rankPick(pool,k){
+  // prioridade: errou da última vez → nunca vista → vista há mais tempo; um pouco de sorte para variar
+  const sc=p=>{const m=phrMeta(p);return (m.bad?0:m.n===0?1:2)*1000+(m.last?Math.min(999,Math.max(0,999-diffDays(m.last,dkey())*20)):0)+Math.random()*50};
+  return pool.map(p=>({p,s:sc(p)})).sort((a,b)=>a.s-b.s).slice(0,k).map(x=>x.p)}
+function pickPhrases(n){
+  const f=phraseFocus();
+  if(!f||f.cur==null)return rankPick(PHRASES,n).map(p=>Object.assign({tag:"revisão · Trilha 1"},p));
+  const nFocus=Math.min(Math.ceil(n*0.6),12);
+  const focus=rankPick(PH2.filter(p=>p.u===f.cur),nFocus).map(p=>Object.assign({tag:"foco · Aula "+(p.u+1)},p));
+  const revPool=PH2.filter(p=>p.u!==f.cur&&f.studied.includes(p.u));
+  let rev=rankPick(revPool,n-focus.length).map(p=>Object.assign({tag:"revisão · Aula "+(p.u+1)},p));
+  if(focus.length+rev.length<n)rev=rev.concat(rankPick(PHRASES,n-focus.length-rev.length).map(p=>Object.assign({tag:"revisão · Trilha 1"},p)));
+  return shuffle(focus.concat(rev));
+}
 const DECK=[
  ["choose","escolher","Choose your answer.","jogo"],["save","salvar","Don't forget to save.","jogo"],["load","carregar","Load the last save.","jogo"],["continue","continuar","Do you want to continue?","jogo"],["skip","pular","Skip this scene.","jogo"],["route","rota (caminho da história)","This is Miku's route.","jogo"],["ending","final","I got the good ending!","jogo"],["choice","escolha","Your choice matters.","jogo"],["settings","configurações","Open the settings.","jogo"],["chapter","capítulo","Chapter three begins.","jogo"],
  ["sister","irmã","She is my older sister.","família"],["older","mais velho(a)","Ichika is the oldest.","família"],["younger","mais novo(a)","Itsuki is the youngest.","família"],["twins","gêmeos","They are not twins, they are quintuplets.","família"],["father","pai","Their father is a doctor.","família"],
@@ -316,6 +358,7 @@ const DECK2=(()=>{const seen=new Set(DECK.map(c=>c.en.toLowerCase()));return DEC
 const PHRASES=[
  ["Good morning! Did you sleep well?","Bom dia! Dormiu bem?"],["I'm your new tutor.","Eu sou seu novo tutor."],["We don't need a tutor.","A gente não precisa de tutor."],["Let's study together today.","Vamos estudar juntos hoje."],["I'm hungry. Can we eat first?","Estou com fome. Podemos comer primeiro?"],["Where are you going?","Aonde você vai?"],["I was worried about you.","Eu estava preocupada com você."],["Don't look at me like that.","Não me olha desse jeito."],["Thank you for everything.","Obrigada por tudo."],["I'll never forget this day.","Nunca vou esquecer este dia."],["Can you tell us apart?","Você consegue diferenciar a gente?"],["Who do you think I am?","Quem você acha que eu sou?"],["The exam is next week.","A prova é semana que vem."],["I don't want to lose.","Eu não quero perder."],["Do you remember the promise?","Você lembra da promessa?"],["It's not like I care about you.","Não é como se eu me importasse com você."],["She went home early.","Ela foi pra casa cedo."],["We are five, but we are one.","Somos cinco, mas somos uma."],["Please choose one of us.","Por favor, escolha uma de nós."],["I like you.","Eu gosto de você."],["Let's go to the festival tonight.","Vamos ao festival hoje à noite."],["What are you doing here?","O que você está fazendo aqui?"],["I made lunch for you.","Eu fiz almoço pra você."],["See you tomorrow at school.","Até amanhã na escola."],["This is the best day ever!","Este é o melhor dia de todos!"]
 ].map(p=>({en:p[0],pt:p[1]}));
+PHRASES.forEach((p,j)=>{p.key="a1_"+j;p.u=null});
 const TEST=[
  {q:"Complete: My name ___ Miku.",o:["am","is","are"],a:1},
  {q:"O que significa 'Choose your answer'?",o:["Salve sua resposta","Escolha sua resposta","Pule sua resposta"],a:1},
@@ -450,7 +493,7 @@ function homeMessage(){
   if(tarde) return ["miku","A tarde está feita… às 17:57 a Ichika te espera no ônibus."];
   return ["ichika","Hoje às 14:00 começa o estudo da tarde, e às 17:57 tem escuta e escrita no ônibus. Combinado?"];
 }
-function taskRow(t){const p=taskProg(t),ok=p>=t.need;return `<button class="slot" data-tab="${t.tab}"${t.mode?` data-mode="${t.mode}"`:""}><span class="stripe" style="background:${SIS[t.s].c}"></span><div style="flex:1"><b>${t.title}</b><div class="small muted">${t.hint}</div></div><span class="chip" style="${ok?"background:var(--ok);color:#fff":""}">${ok?"✓ feito":`${p}/${t.need}`}</span></button>`}
+function taskRow(t){const p=taskProg(t),ok=p>=t.need;return `<button class="slot" data-tab="${t.tab}"${t.mode?` data-mode="${t.mode}"`:""}><span class="stripe" style="background:${SIS[t.s].c}"></span><div style="flex:1"><b>${t.title}</b><div class="small muted">${t.hint}${(t.id==="ditado"||t.id==="escrita")&&phraseFocus()&&phraseFocus().cur!=null?` · foco: Aula ${phraseFocus().cur+1}`:""}</div></div><span class="chip" style="${ok?"background:var(--ok);color:#fff":""}">${ok?"✓ feito":`${p}/${t.need}`}</span></button>`}
 function blockHtml(b,we){const B=BLOCKS[b],done=blockDone(b);return `<div style="display:flex;flex-direction:column;gap:8px"><div class="row" style="justify-content:space-between"><h3>${B.name}${we?"":` · <span style="font-variant-numeric:tabular-nums">${B.wk}</span>`}</h3>${done?`<span class="small" style="color:var(--ok);font-weight:700">bloco concluído</span>`:""}</div>${TASKS.filter(t=>t.block===b).map(taskRow).join("")}</div>`}
 function vHome(){
   const [who,text]=homeMessage(),st=streak(),nt=nextTest(),dd=diffDays(dkey(),nt);
@@ -540,7 +583,7 @@ function vAula(){
 let rlUntil=0;
 async function startLesson(i,fresh){
   lessonIdx=i;lessonPos=-1;lessonScore=0;const isX=typeof i==="string";const u=isX?(S.extra||[]).find(x=>x.id===i):UNITS[i];if(!u){lesson=null;return vAula()}
-  ensureS();S.tries=S.tries||{};
+  ensureS();S.tries=S.tries||{};if(!isX&&i>=T2_FIRST){S.lastUnit=i}
   // Aulas da trilha: usa a versão pronta (sem IA). Só pede exercícios novos à IA quando o aluno escolhe.
   if(!isX&&BUILT[i]&&!fresh){S.tries[i]=(S.tries[i]||0)+1;saveState();lesson=prepLesson(BUILT[i],u.s);return vLesson()}
   // Aula extra já gerada antes: reaproveita.
@@ -720,7 +763,7 @@ function segHtmlOld(){const d=TASKS.find(t=>t.id==="ditado"),w=TASKS.find(t=>t.i
 function bindSeg(){document.querySelectorAll("[data-bm]").forEach(b=>b.onclick=()=>{busMode=b.dataset.bm;try{speechSynthesis.cancel()}catch(e){}vOuvir()})}
 function vOuvir(){
   if(busMode==="escrita") return vEscrita();
-  if(!busQ){busQ=shuffle(PHRASES).slice(0,10);busPos=0;busOk=0;busShown=false}
+  if(!busQ){busQ=pickPhrases(10);busPos=0;busOk=0;busShown=false}
   if(busPos>=busQ.length){
     $("#view").innerHTML=`<div style="display:flex;flex-direction:column;gap:16px">${segHtml()}${msg("ichika",`<p>Fim do ditado. Você acertou <b>${busOk} de ${busQ.length}</b> frases. Nada mal, tutor. ${taskDone(TASKS.find(t=>t.id==="escrita"))?"":"Agora vai para a aba <b>Escrita</b> com a Nino."}</p>`)}<button class="btn full" id="again">Mais 10 frases</button></div>`;
     bindSeg();$("#again").onclick=()=>{busQ=null;vOuvir()};return;
@@ -729,7 +772,8 @@ function vOuvir(){
   $("#view").innerHTML=`<div style="display:flex;flex-direction:column;gap:16px">
     ${segHtml()}
     ${busPos===0&&!busShown?msg("ichika","<p>Modo ônibus: põe o fone, escuta a frase e digita o que ouviu. Pode repetir quantas vezes quiser, inclusive bem devagar.</p>"):""}
-    <div class="row" style="justify-content:space-between"><span class="eyebrow">Frase ${busPos+1} de ${busQ.length}</span><span class="chip">${busOk} acertos</span></div>
+    ${focusLabel()}
+    <div class="row" style="justify-content:space-between"><span class="eyebrow">Frase ${busPos+1} de ${busQ.length}${p.tag?" · "+esc(p.tag):""}</span><span class="chip">${busOk} acertos</span></div>
     <div class="row"><button class="btn" id="p1">🔊 Ouvir</button><button class="btn ghost" id="p2">🐢 Devagar</button></div>
     <section class="panel">
       <label for="dict" class="small muted">Digite o que você ouviu</label>
@@ -739,18 +783,18 @@ function vOuvir(){
     </section></div>`;
   bindSeg();$("#p1").onclick=()=>speak(p.en,0.9);$("#p2").onclick=()=>speak(p.en,0.6);
   const inp=$("#dict");
-  const finish=(ok,typed)=>{busShown=true;if(ok){busOk++;gain(5,"onibus")}else{gain(1,"onibus");addError({src:"ditado",wrong:typed,right:p.en,pt:p.pt})}
+  const finish=(ok,typed)=>{busShown=true;recordPhrase(p,ok);if(ok){busOk++;gain(5,"onibus")}else{gain(1,"onibus");addError({src:"ditado",wrong:typed,right:p.en,pt:p.pt})}
     const ws=norm(p.en).split(" "),ts=new Set(norm(typed||"").split(" "));
     $("#bfb").innerHTML=`<div class="feedback"><b style="color:${ok?"var(--ok)":"var(--bad)"}">${ok?"Perfeito!":"Era assim:"}</b><p style="font-size:1.05rem;margin-top:4px">${ws.map(w=>`<span style="${ts.has(w)?"":"text-decoration:underline;color:var(--bad)"}">${esc(w)}</span>`).join(" ")}</p><p class="tr">${esc(p.pt)}</p></div><button class="btn full" id="bn" style="margin-top:10px">Próxima</button>`;
     inp.disabled=true;$("#bn").onclick=()=>{busPos++;busShown=false;vOuvir()};document.querySelectorAll("#chk,#show").forEach(b=>b.remove())};
-  if(!busShown){$("#chk").onclick=()=>finish(norm(inp.value)===norm(p.en),inp.value);$("#show").onclick=()=>finish(false,inp.value);
-    inp.addEventListener("keydown",e=>{if(e.key==="Enter")finish(norm(inp.value)===norm(p.en),inp.value)});}
+  if(!busShown){$("#chk").onclick=()=>finish(same(inp.value,p.en),inp.value);$("#show").onclick=()=>finish(false,inp.value);
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter")finish(same(inp.value,p.en),inp.value)});}
 }
 
 /* ---------- ESCRITA (português → inglês) ---------- */
 let wrQ=null,wrPos=0,wrOk=0,wrRes=null,wrBusy=false;
 function vEscrita(){
-  if(!wrQ){wrQ=shuffle(PHRASES).slice(0,6);wrPos=0;wrOk=0;wrRes=null}
+  if(!wrQ){wrQ=pickPhrases(6);wrPos=0;wrOk=0;wrRes=null}
   if(wrPos>=wrQ.length){
     $("#view").innerHTML=`<div style="display:flex;flex-direction:column;gap:16px">${segHtml()}${msg("nino",`<p>Hmph. <b>${wrOk} de ${wrQ.length}</b> certas. ${wrOk>=5?"Tá, até que foi bem.":"Amanhã eu quero mais acertos!"}</p>`)}<button class="btn full" id="again">Mais 6 frases</button></div>`;
     bindSeg();$("#again").onclick=()=>{wrQ=null;vEscrita()};return;
@@ -759,7 +803,8 @@ function vEscrita(){
   $("#view").innerHTML=`<div style="display:flex;flex-direction:column;gap:16px">
     ${segHtml()}
     ${wrPos===0&&!wrRes?msg("nino","<p>Eu mostro a frase em português e você escreve em inglês. Não precisa ser igual palavra por palavra, só precisa estar certo. E nada de tradutor!</p>"):""}
-    <div class="row" style="justify-content:space-between"><span class="eyebrow">Frase ${wrPos+1} de ${wrQ.length}</span><span class="chip">${wrOk} certas</span></div>
+    ${focusLabel()}
+    <div class="row" style="justify-content:space-between"><span class="eyebrow">Frase ${wrPos+1} de ${wrQ.length}${p.tag?" · "+esc(p.tag):""}</span><span class="chip">${wrOk} certas</span></div>
     <section class="panel">
       <h3>${esc(p.pt)}</h3>
       <label for="wr" class="small muted">Escreva em inglês</label>
@@ -770,10 +815,10 @@ function vEscrita(){
   bindSeg();
   const inp=$("#wr");
   if(wrRes){inp.value=wrRes.typed||"";$("#wsay").onclick=()=>speak(p.en);$("#wnext").onclick=()=>{wrPos++;wrRes=null;vEscrita()};return}
-  const done=r=>{wrBusy=false;wrRes=r;if(r.ok)wrOk++;else addError({src:"escrita",wrong:r.typed,right:p.en,pt:p.pt,note:r.fix});gain(r.ok?4:1,"escrita");vEscrita()};
+  const done=r=>{wrBusy=false;wrRes=r;recordPhrase(p,r.ok);if(r.ok)wrOk++;else addError({src:"escrita",wrong:r.typed,right:p.en,pt:p.pt,note:r.fix});gain(r.ok?4:1,"escrita");vEscrita()};
   const check=async()=>{
     const typed=inp.value.trim();if(!typed||wrBusy)return;
-    if(norm(typed)===norm(p.en))return done({ok:true,fix:"",typed});
+    if(same(typed,p.en))return done({ok:true,fix:"",typed});
     if(!sample)return done({ok:false,fix:"",typed});
     wrBusy=true;vEscrita();$("#wr").value=typed;
     try{const r=await sample.json(`Um aluno brasileiro iniciante traduziu uma frase para o inglês. Frase em português: "${p.pt}". Tradução de referência: "${p.en}". Resposta do aluno: "${typed}". Considere correta se o sentido e a gramática estiverem certos, mesmo com outras palavras; ignore maiúsculas, acentos e pontuação. Responda SOMENTE com JSON: {"ok":boolean,"fix":string (em português, curto e gentil: o que errou e a frase do aluno corrigida; vazio se estiver correta)}`,{modelTier:"quick",cache:false});
@@ -895,8 +940,8 @@ function vRevisao(){
   const inp=$("#rvi");
   if(rv.res){inp.value=rv.res.typed;$("#rvn").onclick=()=>{rv.i++;rv.res=null;vRevisao()};return}
   const fin=ok=>{rv.res={ok,typed:inp.value};if(ok){rv.ok++;e.fixed=dkey();S.stats.fixed=(S.stats.fixed||0)+1}gain(ok?3:1,"revisao");vRevisao()};
-  $("#rvc").onclick=()=>fin(norm(inp.value)===norm(e.right));$("#rvx").onclick=()=>fin(false);
-  inp.addEventListener("keydown",ev=>{if(ev.key==="Enter")fin(norm(inp.value)===norm(e.right))});
+  $("#rvc").onclick=()=>fin(same(inp.value,e.right));$("#rvx").onclick=()=>fin(false);
+  inp.addEventListener("keydown",ev=>{if(ev.key==="Enter")fin(same(inp.value,e.right))});
 }
 
 /* ---------- CARTINHAS (mensagens de afinidade) ---------- */
@@ -1004,12 +1049,13 @@ let convMode="chat",sh=null;
 function convSeg(){return `<div class="seg" role="group" aria-label="Modo"><button aria-pressed="${convMode==="chat"}" data-cm="chat">💬 Conversa</button><button aria-pressed="${convMode==="fala"}" data-cm="fala">🔁 Repetir em voz alta</button></div>`}
 function bindConvSeg(){document.querySelectorAll("[data-cm]").forEach(b=>b.onclick=()=>{convMode=b.dataset.cm;render()})}
 function vFala(){
-  if(!sh)sh={q:shuffle(PHRASES).slice(0,8),i:0,ok:0,res:null};
+  if(!sh)sh={q:pickPhrases(8),i:0,ok:0,res:null};
   if(sh.i>=sh.q.length){$("#view").innerHTML=`<div style="display:flex;flex-direction:column;gap:14px">${convSeg()}${msg("yotsuba",`<p>Fim do treino! Você mandou bem em <b>${sh.ok} de ${sh.q.length}</b> frases. Sua voz está ficando cada vez mais clara! 🍀</p>`)}<button class="btn full" id="shA">Mais 8 frases</button></div>`;bindConvSeg();$("#shA").onclick=()=>{sh=null;vFala()};return}
   const p=sh.q[sh.i];
   $("#view").innerHTML=`<div style="display:flex;flex-direction:column;gap:14px">${convSeg()}
     ${sh.i===0&&!sh.res?msg("yotsuba","<p>Ouça a frase, depois toque na caixa, aperte o 🎤 do teclado e repita em voz alta. Se o teclado escrever certinho, sua pronúncia está boa!</p>"):""}
-    <div class="row" style="justify-content:space-between"><span class="eyebrow">Frase ${sh.i+1} de ${sh.q.length}</span><span class="chip">${sh.ok} boas</span></div>
+    ${focusLabel()}
+    <div class="row" style="justify-content:space-between"><span class="eyebrow">Frase ${sh.i+1} de ${sh.q.length}${p.tag?" · "+esc(p.tag):""}</span><span class="chip">${sh.ok} boas</span></div>
     <section class="panel"><h3>${esc(p.en)}</h3><p class="tr">${esc(p.pt)}</p>
       <div class="row"><button class="btn" id="sh1">🔊 Ouvir</button><button class="btn ghost" id="sh2">🐢 Devagar</button></div>
       <label for="shi" class="small muted">Toque aqui e use o 🎤 do teclado para falar</label>
@@ -1019,9 +1065,9 @@ function vFala(){
   bindConvSeg();$("#sh1").onclick=()=>speak(p.en);$("#sh2").onclick=()=>speak(p.en,0.6);
   const ta=$("#shi");
   if(sh.res){ta.value=sh.res.said;$("#shN").onclick=()=>{sh.i++;sh.res=null;vFala()};$("#shR").onclick=()=>{sh.res=null;vFala()};return}
-  $("#shC").onclick=()=>{const said=ta.value.trim();if(!said)return;const tw=norm(p.en).split(" "),sw=new Set(norm(said).split(" "));const hit=tw.filter(w=>sw.has(w)).length,pct=Math.round(hit/tw.length*100);
+  $("#shC").onclick=()=>{const said=ta.value.trim();if(!said)return;const tw=canonX(p.en).split(" "),sw=new Set(canonX(said).split(" "));const hit=tw.filter(w=>sw.has(w)).length,pct=Math.round(hit/tw.length*100);
     const html=tw.map(w=>`<span style="${sw.has(w)?"":"text-decoration:underline;color:var(--bad)"}">${esc(w)}</span>`).join(" ");
-    if(pct>=80){sh.ok++;gain(3,"fala")}else gain(1,"fala");sh.res={pct,html,said};vFala()};
+    recordPhrase(p,pct>=80);if(pct>=80){sh.ok++;gain(3,"fala")}else gain(1,"fala");sh.res={pct,html,said};vFala()};
 }
 
 /* ---------- VOZ ---------- */
